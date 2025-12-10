@@ -1,0 +1,114 @@
+================================================================================
+UATB - Universal API Trust Bridge
+SETUP GUIDE
+================================================================================
+
+This guide will help you set up and run the UATB platform locally.
+
+================================================================================
+PREREQUISITES
+================================================================================
+
+1. Node.js 18+ installed
+2. Docker and Docker Compose (optional, for containerized deployment)
+3. Auth0 account (for authentication)
+4. Supabase account (for database)
+5. AWS/GCP/Azure account (optional, for KMS in production)
+
+================================================================================
+STEP 1: CLONE AND SETUP
+================================================================================
+
+git clone https://github.com/maxzysparks/UATB.git
+cd UATB
+
+================================================================================
+STEP 2: CONFIGURE ENVIRONMENT VARIABLES
+================================================================================
+
+1. Copy the example environment file:
+   cp .env.example .env          # macOS / Linux
+   # or
+   copy .env.example .env        # Windows
+
+2. Edit .env and fill in your credentials:
+
+   Required:
+   - SUPABASE_URL=https://your-project.supabase.co
+   - SUPABASE_SERVICE_KEY=your-service-key
+   - AUTH0_DOMAIN=your-tenant.auth0.com
+   - AUTH0_AUDIENCE=https://api.uatb.io   (or your API identifier)
+
+   Optional (for production):
+   - AWS_REGION=us-east-1
+   - AWS_KMS_KEY_ID=your-kms-key-id
+   - SIGNING_KEY_SEED=<base64 32-byte seed>
+
+   Note: ORG_ID and AGENT_ID should match records in your Supabase database.
+   Use a valid UUID for ORG_ID.
+
+================================================================================
+STEP 3: SETUP DATABASE
+================================================================================
+
+1. Create a new Supabase project
+2. Open the SQL Editor
+3. Paste and run the contents of database/schema.sql
+4. (Optional) Run database/seed.sql for sample data
+5. Or run: npm run db:setup
+
+================================================================================
+STEP 4: INSTALL DEPENDENCIES
+================================================================================
+
+npm install
+
+This installs dependencies for the root and all workspaces (api, agent, attestation-service, policy-sync).
+
+================================================================================
+STEP 5: RUN THE PLATFORM
+================================================================================
+
+Option A - Docker Compose (recommended):
+
+  npm run docker:up
+  # or
+  docker compose up -d
+
+Option B - Local development:
+
+  # Terminal 1
+  npm run dev:attestation
+
+  # Terminal 2
+  npm run dev:api
+
+  # Terminal 3
+  npm run dev:policy-sync
+
+  # Terminal 4 - OPA
+  docker run -p 8181:8181 openpolicyagent/opa:latest run --server
+
+================================================================================
+STEP 6: VERIFY
+================================================================================
+
+- API health:     curl http://localhost:3000/health
+- Attestation:    curl http://localhost:3001/health
+- OPA:            curl http://localhost:8181/health
+
+Test the agent:
+
+  cd agent && npm run example
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+- Ensure all required environment variables are set
+- Check that Supabase RLS policies allow the service role
+- Verify OPA is reachable from the policy-sync container (use service name "opa")
+- For local signer, generate a seed:
+  node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+
+================================================================================

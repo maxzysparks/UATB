@@ -1,0 +1,33 @@
+{
+  "name": "@uatb/api",
+  "version": "0.1.0",
+  "description": "UATB API Backend - REST API for dashboard and agents",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "test": "jest"
+  },
+  "keywords": [
+    "api",
+    "backend",
+    "uatb"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "@supabase/supabase-js": "^2.39.0",
+    "express-jwt": "^8.4.1",
+    "jwks-rsa": "^3.1.0",
+    "express-validator": "^7.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "jest": "^29.7.0"
+  }
+}

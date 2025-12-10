@@ -1,0 +1,26 @@
+{
+  "name": "@uatb/agent",
+  "version": "0.1.0",
+  "description": "UATB Agent SDK - Node.js library for API attestation",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "jest --forceExit",
+    "example": "node examples/basic.js"
+  },
+  "keywords": [
+    "attestation",
+    "api-security",
+    "agent",
+    "sdk"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "abort-controller": "^3.0.0",
+    "dotenv": "^16.3.1",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

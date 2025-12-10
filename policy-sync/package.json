@@ -1,0 +1,25 @@
+{
+  "name": "@uatb/policy-sync",
+  "version": "0.1.0",
+  "description": "UATB Policy Sync Service - Synchronizes policies from Supabase to OPA",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "opa",
+    "policy",
+    "sync"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "@supabase/supabase-js": "^2.39.0",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

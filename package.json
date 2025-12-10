@@ -1,0 +1,33 @@
+{
+  "name": "uatb",
+  "version": "0.1.1",
+  "description": "Universal API Trust Bridge - Enterprise attestation and policy enforcement platform",
+  "private": true,
+  "scripts": {
+    "dev:attestation": "cd attestation-service && npm run dev",
+    "dev:api": "cd api && npm run dev",
+    "dev:policy-sync": "cd policy-sync && npm run dev",
+    "db:setup": "node database/setup.js",
+    "install:all": "npm install",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "keywords": [
+    "attestation",
+    "api-security",
+    "policy-engine",
+    "opa",
+    "auth0",
+    "supabase"
+  ],
+  "author": "UATB Contributors",
+  "license": "MIT",
+  "workspaces": [
+    "attestation-service",
+    "api",
+    "agent",
+    "policy-sync"
+  ]
+}

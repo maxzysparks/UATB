@@ -1,0 +1,98 @@
+services:
+  # Open Policy Agent
+  opa:
+    image: openpolicyagent/opa:0.67.0
+    container_name: uatb-opa
+    ports:
+      - "8181:8181"
+    command:
+      - "run"
+      - "--server"
+      - "--log-level=info"
+      - "--addr=0.0.0.0:8181"
+    networks:
+      - uatb-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8181/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Attestation Service
+  attestation-service:
+    build:
+      context: ./attestation-service
+      dockerfile: Dockerfile
+    container_name: uatb-attestation
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - ATTESTATION_SERVICE_PORT=3001
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - SIGNER_MODE=${SIGNER_MODE:-local}
+      - SIGNING_KEY_SEED=${SIGNING_KEY_SEED}
+      - AWS_REGION=${AWS_REGION}
+      - AWS_KMS_KEY_ID=${AWS_KMS_KEY_ID}
+    depends_on:
+      opa:
+        condition: service_healthy
+    networks:
+      - uatb-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API Backend
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: uatb-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - API_PORT=3000
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_AUDIENCE}
+      - JWT_SECRET=${JWT_SECRET}
+    networks:
+      - uatb-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Policy Sync Service
+  policy-sync:
+    build:
+      context: ./policy-sync
+      dockerfile: Dockerfile
+    container_name: uatb-policy-sync
+    environment:
+      - NODE_ENV=production
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - OPA_URL=http://opa:8181
+      - SYNC_INTERVAL=${SYNC_INTERVAL:-60000}
+    depends_on:
+      opa:
+        condition: service_healthy
+    networks:
+      - uatb-network
+    restart: unless-stopped
+
+networks:
+  uatb-network:
+    driver: bridge
